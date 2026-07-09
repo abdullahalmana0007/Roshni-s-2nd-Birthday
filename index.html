@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A Little Something For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Dancing+Script:wght@600;700&family=Georgia&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fdfaf5;
+    --paper:#ffffff;
+    --gold:#cb9b51;
+    --gold-deep:#a97c3d;
+    --ink:#3a332c;
+    --ink-soft:#7a7168;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    height:100%;
+    background:var(--cream);
+    font-family:'Georgia', serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  body{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  /* ---------- shared stage rules ---------- */
+  .stage{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    opacity:1;
+    transition:opacity 0.8s ease;
+    padding:24px;
+  }
+  .stage.hidden{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  /* ---------- floating bokeh background (shared, subtle) ---------- */
+  .bokeh{
+    position:absolute;
+    inset:0;
+    overflow:hidden;
+    z-index:0;
+    pointer-events:none;
+  }
+  .bokeh span{
+    position:absolute;
+    bottom:-60px;
+    display:block;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(203,155,81,0.35), rgba(203,155,81,0) 70%);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0) scale(1); opacity:0; }
+    10%{ opacity:0.8; }
+    100%{ transform:translateY(-115vh) translateX(20px) scale(1.15); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bokeh{ display:none; }
+    *{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  }
+
+  /* ================= STAGE 1 : WELCOME ================= */
+  #stage-welcome .eyebrow{
+    position:relative;z-index:1;
+    font-size:11px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin-bottom:14px;
+    font-family:'Georgia', serif;
+  }
+  #stage-welcome h1{
+    position:relative;z-index:1;
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:clamp(30px, 8vw, 46px);
+    text-align:center;
+    line-height:1.15;
+    max-width:340px;
+    color:#2c2620;
+  }
+  #stage-welcome .sub{
+    position:relative;z-index:1;
+    font-family:'Dancing Script', cursive;
+    font-size:22px;
+    color:var(--gold-deep);
+    margin-top:10px;
+  }
+  .seal-btn{
+    position:relative;z-index:1;
+    margin-top:46px;
+    width:112px;
+    height:112px;
+    border-radius:50%;
+    border:none;
+    background:radial-gradient(circle at 35% 30%, #e0b46f, var(--gold) 55%, var(--gold-deep) 100%);
+    color:#fff8ec;
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:1px;
+    line-height:1.3;
+    box-shadow:0 10px 25px rgba(169,124,61,0.45), inset 0 2px 4px rgba(255,255,255,0.4);
+    cursor:pointer;
+    animation:pulse 2.6s ease-in-out infinite;
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .seal-btn:active{ transform:scale(0.94); }
+  @keyframes pulse{
+    0%,100%{ box-shadow:0 10px 25px rgba(169,124,61,0.45), inset 0 2px 4px rgba(255,255,255,0.4); }
+    50%{ box-shadow:0 10px 34px rgba(169,124,61,0.65), inset 0 2px 4px rgba(255,255,255,0.5); }
+  }
+  #stage-welcome .hint{
+    position:relative;z-index:1;
+    margin-top:20px;
+    font-size:11px;
+    letter-spacing:1px;
+    color:var(--ink-soft);
+  }
+
+  /* ================= STAGE 2 : VIDEO ================= */
+  #stage-video{
+    background:#000;
+    padding:0;
+  }
+  .video-wrap{
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #bday-video{
+    width:100%;
+    height:100%;
+    max-height:100dvh;
+    object-fit:contain;
+    background:#000;
+  }
+
+  /* ================= STAGE 3 : LETTER ================= */
+  #stage-letter{
+    background:var(--cream);
+  }
+  .frame{
+    position:relative;z-index:1;
+    background:var(--paper);
+    border:4px solid var(--gold);
+    border-radius:15px;
+    padding:34px 26px;
+    width:100%;
+    max-width:400px;
+    max-height:88vh;
+    max-height:88dvh;
+    overflow-y:auto;
+    box-shadow:0 20px 50px rgba(0,0,0,0.08);
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 0.9s ease, transform 0.9s ease;
+  }
+  #stage-letter.revealed .frame{
+    opacity:1;
+    transform:translateY(0);
+  }
+  .letter-eyebrow{
+    font-size:10px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    text-align:center;
+    margin-bottom:6px;
+  }
+  .letter-heading{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-size:22px;
+    text-align:center;
+    margin-bottom:18px;
+    color:#2c2620;
+  }
+  .letter-body p{
+    font-size:14.5px;
+    line-height:1.75;
+    color:#40382f;
+  }
+  .letter-signoff{
+    font-family:'Dancing Script', cursive;
+    font-size:26px;
+    color:var(--gold-deep);
+    text-align:right;
+    margin-top:18px;
+  }
+
+  /* small screens (older phones) safety */
+  @media (max-height: 640px){
+    .seal-btn{ margin-top:30px; width:96px; height:96px; font-size:12px; }
+    #stage-welcome h1{ font-size:26px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- STAGE 1: WELCOME -->
+  <section class="stage" id="stage-welcome">
+    <div class="bokeh" id="bokeh1"></div>
+    <div class="eyebrow">A little something</div>
+    <h1>For My Favorite<br>Notification 🎂</h1>
+    <div class="sub">Happy Birthday, Zaynab</div>
+    <button class="seal-btn" id="openBtn" type="button">Click here<br>to open</button>
+    <div class="hint">Tap the seal to begin</div>
+  </section>
+
+  <!-- STAGE 2: VIDEO -->
+  <section class="stage hidden" id="stage-video">
+    <div class="video-wrap">
+      <video
+        id="bday-video"
+        src="video.mp4"
+        playsinline
+        webkit-playsinline="true"
+        controls
+        preload="auto"
+      ></video>
+    </div>
+  </section>
+
+  <!-- STAGE 3: LETTER -->
+  <section class="stage hidden" id="stage-letter">
+    <div class="bokeh" id="bokeh2"></div>
+    <div class="frame">
+      <div class="letter-eyebrow">My Dear Sister</div>
+      <div class="letter-heading">Happy Birthday ✨</div>
+      <div class="letter-body">
+        <p>Happy birthday to my sister and favorite notification! Even though miles separate us and we connect across a screen, you truly feel real to me. You're the one I trust, laugh with, and share all my random updates with.</p>
+        <br>
+        <p>I hope your special day is filled with endless joy, and I honestly can't wait for the day we finally get to meet in real life! I pray your life is filled with joy, all your wishes come true, and you stay blessed and happy always.</p>
+        <br>
+        <p>Have an amazing birthday, sis! 🎂✨</p>
+      </div>
+      <div class="letter-signoff">Your Brother</div>
+    </div>
+  </section>
+
+<script>
+  // ---------- floating bokeh particles ----------
+  function makeBokeh(container){
+    if(!container) return;
+    const count = 10;
+    for(let i=0;i<count;i++){
+      const s = document.createElement('span');
+      const size = 18 + Math.random()*42;
+      s.style.width = size+'px';
+      s.style.height = size+'px';
+      s.style.left = (Math.random()*100)+'%';
+      s.style.animationDuration = (7 + Math.random()*8)+'s';
+      s.style.animationDelay = (Math.random()*8)+'s';
+      container.appendChild(s);
+    }
+  }
+  makeBokeh(document.getElementById('bokeh1'));
+  makeBokeh(document.getElementById('bokeh2'));
+
+  // ---------- stage elements ----------
+  const stageWelcome = document.getElementById('stage-welcome');
+  const stageVideo   = document.getElementById('stage-video');
+  const stageLetter  = document.getElementById('stage-letter');
+  const openBtn      = document.getElementById('openBtn');
+  const video        = document.getElementById('bday-video');
+
+  function goToVideo(){
+    stageWelcome.classList.add('hidden');
+    stageVideo.classList.remove('hidden');
+
+    // Must call play() directly inside the user-gesture handler for iOS Safari.
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // If autoplay with sound is blocked, fall back to muted autoplay,
+        // then let the visible controls let her unmute.
+        video.muted = true;
+        video.play();
+      });
+    }
+  }
+
+  function goToLetter(){
+    stageVideo.classList.add('hidden');
+    stageLetter.classList.remove('hidden');
+    // slight delay so the fade-in of the section finishes before the
+    // letter card animates upward into view
+    setTimeout(() => {
+      stageLetter.classList.add('revealed');
+    }, 150);
+  }
+
+  let letterTriggered = false;
+  function triggerLetterOnce(){
+    if (letterTriggered) return;
+    letterTriggered = true;
+    goToLetter();
+  }
+
+  openBtn.addEventListener('click', goToVideo);
+  video.addEventListener('ended', triggerLetterOnce);
+
+  // Safety net: a few older iOS builds don't fire 'ended' reliably.
+  // Watching timeupdate as a backup catches those cases.
+  video.addEventListener('timeupdate', () => {
+    if (video.duration && video.currentTime >= video.duration - 0.2) {
+      triggerLetterOnce();
+    }
+  });
+</script>
+
+</body>
+</html>
